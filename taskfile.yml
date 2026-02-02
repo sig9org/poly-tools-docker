@@ -1,0 +1,62 @@
+version: "3"
+
+env:
+  VERSION: 0.0.1
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  build:
+    aliases: [b]
+    desc: Build
+    cmds:
+      - rm -rf app/ app.tar.gz
+      - mkdir -p app/pages/
+      - cp ./requirements.txt app/
+      - cp ./poly-tools-docker/*.py app/
+      - cp ./poly-tools-docker/pages/*.py app/pages/
+      - tar zcvf app.tar.gz app/
+      - docker stop poly-tools-docker
+      - docker rm poly-tools-docker
+      - docker rmi poly-tools-docker:$VERSION
+      - time docker build -t poly-tools-docker:$VERSION . --no-cache
+
+  docker:
+    aliases: [d]
+    desc: Docker Run
+    cmds:
+      - docker run -d -p 8501:8501 --name poly-tools-docker poly-tools-docker:$VERSION
+
+  format:
+    aliases: [f]
+    desc: Format the source code
+    cmds:
+      - ruff format .
+      - ruff check . --fix
+
+  lint:
+    aliases: [l]
+    desc: Static analysis
+    cmds:
+      - ruff check .
+      - mypy .
+
+  run:
+    aliases: [r]
+    desc: Run
+    cmds:
+      - cd poly-tools-docker && uv run streamlit run main.py --server.port=8501 --server.address=0.0.0.0
+
+  save:
+    aliases: [s]
+    desc: Save
+    cmds:
+      - docker save poly-tools-docker:0.0.1 -o poly-tools-docker_0.0.1.tar
+
+  test:
+    aliases: [t]
+    desc: Test
+    cmds:
+      - pytest

@@ -1,0 +1,11 @@
+[project]
+name = "poly-tools-docker"
+version = "0.0.1"
+description = "A collection of handy tools"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "streamlit>=1.53.1",
+    "streamlit-javascript>=0.1.5",
+    "zxcvbn>=4.5.0",
+]
